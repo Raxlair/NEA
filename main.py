@@ -6,7 +6,7 @@ import win32gui
 
 def monitorChange(game, doesPictureMove, movementLocation):
     hwnd = win32gui.FindWindow(None, game) #same as takeScreenshot()
-    imageStatic = ImageGrab.grab(all_screens=True, window=hwnd)
+    imageStatic = ImageGrab.grab(window=hwnd)
         
     if doesPictureMove == True:
         draw = ImageDraw.Draw(imageStatic)
@@ -19,14 +19,14 @@ def monitorChange(game, doesPictureMove, movementLocation):
 
 def compare(game, imageStatic, doesPictureMove, movementLocation, hwnd):
 
-    imageVaried = ImageGrab.grab(all_screens=True, window=hwnd)
+    imageVaried = ImageGrab.grab(window=hwnd)
     
     if doesPictureMove == True:
         draw2 = ImageDraw.Draw(imageVaried)
         draw2.rectangle(movementLocation, fill="black")
     
     difference = ImageChops.difference(imageStatic, imageVaried)
-        
+
     if difference.getbbox() is None:
         print("same")
     else:
@@ -34,10 +34,16 @@ def compare(game, imageStatic, doesPictureMove, movementLocation, hwnd):
         audioPath = audio.captureSentenceAudio(game)
         imagePath = screenshot.takeScreenshot(game)
         sentence = ocr.OCR(imagePath, textBox)
-        label = tk.Label(screen, text=sentence, font=("Yu Gothic", 16))
-        label.pack()
 
-        imageStatic = ImageGrab.grab(all_screens=True, window=hwnd)
+        labelButtonCombo = tk.Frame(screen)
+        labelButtonCombo.pack()
+
+        label = tk.Label(labelButtonCombo, text=sentence, font=("Yu Gothic", 16))
+        label.pack(side=tk.LEFT)
+        copyButton = tk.Button(labelButtonCombo, text="Copy", command=copyToClipboard(sentence))
+        copyButton.pack(side=tk.RIGHT)
+        
+        imageStatic = ImageGrab.grab(window=hwnd)
         if doesPictureMove == True:
             draw2 = ImageDraw.Draw(imageStatic)
             draw2.rectangle(movementLocation, fill="black")
@@ -46,6 +52,10 @@ def compare(game, imageStatic, doesPictureMove, movementLocation, hwnd):
     screen.after(1000, compare, game, imageStatic, doesPictureMove, movementLocation, hwnd)
     return imageStatic
 
+def copyToClipboard(text):
+    screen.clipboard_clear()
+    screen.clipboard_append(text)
+    screen.update()  # Keeps the clipboard content after the window is closed
 
 textBox = (100, 500, 1200, 700)
 game = "Steins;Gate"
@@ -54,9 +64,9 @@ movementLocation = (175,500,1920,800)
 
 screen = tk.Tk()
 screen.title("Visual Novel Miner")
+
 monitorChange(game, doesPictureMove, movementLocation)
-# settingButton = tk.Button(screen, text="Settings")
-# settingButton.pack()
+
 screen.mainloop()
 
 

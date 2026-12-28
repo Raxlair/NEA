@@ -17,7 +17,7 @@ def captureSentenceAudio(game):
 
     ) as capture:
         capture.start()
-        time.sleep(8)  # Capture audio for 8 seconds
+        time.sleep(5)  # Capture audio for 5 seconds
         capture.stop()
 
     return f"audio/output{audioFileNum}.wav"
